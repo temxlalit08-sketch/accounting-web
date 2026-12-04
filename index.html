@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ระบบบัญชีร้านค้า</title>
+<title>พันธมิตรน้ำแพ็ก · ระบบบัญชี</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -78,7 +78,7 @@ tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:var(--soft)}
 </head>
 <body>
 <header>
-  <div><h1>ระบบบัญชีร้านค้า</h1><small>สมุดรายวัน 5 เล่ม · บัญชีแยกประเภท · งบทดลอง</small></div>
+  <div><h1>พันธมิตรน้ำแพ็ก</h1><small>จำหน่ายน้ำดื่มบรรจุขวดแบบแพ็ก ปลีกและส่ง · ระบบบัญชี</small></div>
   <a id="chip" class="chip" href="#trial">กำลังตรวจสอบ…</a>
 </header>
 <div class="wrap">
@@ -101,7 +101,7 @@ tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:var(--soft)}
 <div id="toast" role="status"></div>
 <script>
 {
-const KEY='th-acc-v1', AR='1103', AP='2101', VAT=0.07;
+const KEY='pmnp-acc-v1', AR='1103', AP='2101', VAT=0.07;
 const BOOKS={P:{h:'สมุดรายวันซื้อ',k:'ซ',hash:'purchase',pre:'PO-',d:'บันทึกการซื้อสินค้าเป็นเงินเชื่อ ระบบลงเดบิตซื้อ/ภาษีซื้อ และเครดิตเจ้าหนี้การค้ารายตัวให้อัตโนมัติ'},
 S:{h:'สมุดรายวันขาย',k:'ข',hash:'sales',pre:'INV-',d:'บันทึกการขายสินค้าเป็นเงินเชื่อ ระบบลงเดบิตลูกหนี้การค้ารายตัว และเครดิตขาย/ภาษีขายให้อัตโนมัติ'},
 R:{h:'สมุดรายวันรับเงิน',k:'ร',hash:'receipt',pre:'RV-',d:'ทุกรายการที่ได้รับเงินสดหรือเงินฝากธนาคาร: รับชำระหนี้จากลูกหนี้ ขายสด หรือรายได้อื่น'},
@@ -109,19 +109,34 @@ C:{h:'สมุดรายวันจ่ายเงิน',k:'จ',hash:'paym
 G:{h:'สมุดรายวันทั่วไป',k:'ท',hash:'general',pre:'JV-',d:'รายการที่บันทึกในสมุดเฉพาะไม่ได้ เช่น ปรับปรุง ถอนใช้ส่วนตัว ค่าเสื่อมราคา หรือรับคืนสินค้า ต้องเดบิตเท่ากับเครดิตจึงบันทึกได้'}};
 const TYPES={A:'สินทรัพย์',L:'หนี้สิน',E:'ส่วนของเจ้าของ',R:'รายได้',X:'ค่าใช้จ่าย'};
 
-function sample(){return{
-accounts:[['1101','เงินสด','A'],['1102','เงินฝากธนาคาร','A'],['1103','ลูกหนี้การค้า','A'],['1104','สินค้าคงเหลือ','A'],['1105','ภาษีซื้อ','A'],['1201','อุปกรณ์สำนักงาน','A'],['2101','เจ้าหนี้การค้า','L'],['2103','ภาษีขาย','L'],['3101','ทุน','E'],['3102','ถอนใช้ส่วนตัว','E'],['4101','ขาย','R'],['4102','ส่วนลดจ่าย','R'],['4201','รายได้อื่น','R'],['5101','ซื้อ','X'],['5102','ส่วนลดรับ','X'],['5201','เงินเดือน','X'],['5202','ค่าเช่า','X'],['5203','ค่าน้ำค่าไฟ','X']].map(([code,name,type])=>({code,name,type})),
-customers:[{id:'c1',name:'ร้านสมใจการค้า',open:15000},{id:'c2',name:'บจก.ทองดีพาณิชย์',open:0}],
-vendors:[{id:'v1',name:'บจก.สยามซัพพลาย',open:25000},{id:'v2',name:'หจก.เจริญภัณฑ์',open:0}],
-opening:{'1101':50000,'1102':200000,'1104':80000,'1201':60000,'3101':-380000},
+function sample(){
+const E=(id,book,date,doc,memo,lines)=>({id,book,date,doc,memo,lines:lines.map(([acc,dr,cr,sub])=>sub?{acc,sub,dr,cr}:{acc,dr,cr})});
+return{
+accounts:[['1101','เงินสด','A'],['1102','เงินฝากธนาคาร','A'],['1103','ลูกหนี้การค้า','A'],['1104','สินค้าคงเหลือ','A'],['1105','ภาษีซื้อ','A'],['1201','ชั้นวางสินค้า','A'],['1202','ค่าเสื่อมราคาสะสม-ชั้นวางสินค้า','A'],['1203','ยานพาหนะ','A'],['2101','เจ้าหนี้การค้า','L'],['2102','เจ้าหนี้อื่น','L'],['2103','ภาษีขาย','L'],['3101','ทุน','E'],['3102','ถอนใช้ส่วนตัว','E'],['4101','ขาย','R'],['4102','ส่วนลดจ่าย','R'],['4103','รับคืนสินค้า','R'],['4201','รายได้อื่น','R'],['5101','ซื้อ','X'],['5102','ส่วนลดรับ','X'],['5103','ค่าขนส่งเข้า','X'],['5201','เงินเดือน','X'],['5202','ค่าเช่า','X'],['5203','ค่าน้ำค่าไฟ','X'],['5204','ค่าเสื่อมราคา','X']].map(([code,name,type])=>({code,name,type})),
+customers:[{id:'c1',name:'ร้านโชห่วย',open:0},{id:'c2',name:'ร้านอาหาร',open:0},{id:'c3',name:'ร้านค้าปลีก',open:0},{id:'c4',name:'ร้านขายของชำ',open:0}],
+vendors:[{id:'v1',name:'ผู้จำหน่ายน้ำดื่มตราสิงห์',open:0},{id:'v2',name:'ผู้จำหน่ายน้ำดื่มตราคริสตัล',open:0},{id:'v3',name:'ผู้จำหน่ายน้ำดื่มตราเนสท์เล่ เพียวไลฟ์',open:0}],
+opening:{},
 entries:[
-{id:1,book:'P',date:'2026-12-01',doc:'PO-0001',memo:'ซื้อสินค้าเชื่อ',lines:[{acc:'5101',dr:40000,cr:0},{acc:'1105',dr:2800,cr:0},{acc:AP,sub:'v1',dr:0,cr:42800}]},
-{id:2,book:'S',date:'2026-12-02',doc:'INV-0001',memo:'ขายสินค้าเชื่อ',lines:[{acc:AR,sub:'c1',dr:32100,cr:0},{acc:'4101',dr:0,cr:30000},{acc:'2103',dr:0,cr:2100}]},
-{id:3,book:'R',date:'2026-12-03',doc:'RV-0001',memo:'รับชำระหนี้ ส่วนลด 2%',lines:[{acc:'1102',dr:14700,cr:0},{acc:'4102',dr:300,cr:0},{acc:AR,sub:'c1',dr:0,cr:15000}]},
-{id:4,book:'C',date:'2026-12-03',doc:'PV-0001',memo:'จ่ายชำระหนี้ ส่วนลด 2%',lines:[{acc:AP,sub:'v1',dr:25000,cr:0},{acc:'1102',dr:0,cr:24500},{acc:'5102',dr:0,cr:500}]},
-{id:5,book:'C',date:'2026-12-04',doc:'PV-0002',memo:'จ่ายค่าเช่าร้านเดือน ธ.ค.',lines:[{acc:'5202',dr:8000,cr:0},{acc:'1101',dr:0,cr:8000}]},
-{id:6,book:'G',date:'2026-12-04',doc:'JV-0001',memo:'เจ้าของนำสินค้าไปใช้ส่วนตัว',lines:[{acc:'3102',dr:2000,cr:0},{acc:'5101',dr:0,cr:2000}]},
-{id:7,book:'S',date:'2026-12-04',doc:'INV-0002',memo:'ขายสินค้าเชื่อ',lines:[{acc:AR,sub:'c2',dr:12840,cr:0},{acc:'4101',dr:0,cr:12000},{acc:'2103',dr:0,cr:840}]}],
+E(1,'P','2026-12-01','PO-0001','ซื้อน้ำดื่มตราสิงห์ 100 แพ็ก',[['5101',8000,0],[AP,0,8000,'v1']]),
+E(2,'P','2026-12-03','PO-0002','ซื้อน้ำดื่มตราคริสตัล 150 แพ็ก',[['5101',10500,0],[AP,0,10500,'v2']]),
+E(3,'P','2026-12-06','PO-0003','ซื้อน้ำดื่มตราเนสท์เล่ เพียวไลฟ์ 80 แพ็ก',[['5101',7200,0],[AP,0,7200,'v3']]),
+E(4,'P','2026-12-10','PO-0004','ซื้อน้ำดื่มตราสิงห์ 120 แพ็ก',[['5101',9600,0],[AP,0,9600,'v1']]),
+E(5,'S','2026-12-02','INV-0001','ขายน้ำดื่มตราสิงห์ 30 แพ็ก',[[AR,3300,0,'c1'],['4101',0,3300]]),
+E(6,'S','2026-12-05','INV-0002','ขายน้ำดื่มตราคริสตัล 50 แพ็ก',[[AR,4500,0,'c2'],['4101',0,4500]]),
+E(7,'S','2026-12-08','INV-0003','ขายน้ำดื่มตราเนสท์เล่ เพียวไลฟ์ 20 แพ็ก',[[AR,2400,0,'c3'],['4101',0,2400]]),
+E(8,'S','2026-12-12','INV-0004','ขายน้ำดื่มตราสิงห์ 40 แพ็ก',[[AR,4400,0,'c4'],['4101',0,4400]]),
+E(9,'R','2026-12-04','RV-0001','ขายน้ำดื่มตราคริสตัล 20 แพ็ก รับเงินสด',[['1101',1800,0],['4101',0,1800]]),
+E(10,'R','2026-12-07','RV-0002','รับชำระหนี้ร้านโชห่วย ตาม INV-0001',[['1101',3300,0],[AR,0,3300,'c1']]),
+E(11,'R','2026-12-11','RV-0003','เจ้าของนำเงินสดมาลงทุนเพิ่ม',[['1101',20000,0],['3101',0,20000]]),
+E(12,'R','2026-12-14','RV-0004','ขายน้ำดื่มตราสิงห์ 25 แพ็ก รับเงินโอน',[['1102',2750,0],['4101',0,2750]]),
+E(13,'C','2026-12-02','PV-0001','จ่ายค่าเช่าร้านเดือนธันวาคม',[['5202',5000,0],['1101',0,5000]]),
+E(14,'C','2026-12-05','PV-0002','จ่ายค่าขนส่งสินค้าเข้าโกดัง',[['5103',800,0],['1101',0,800]]),
+E(15,'C','2026-12-09','PV-0003','ชำระหนี้ผู้จำหน่ายน้ำดื่ม ตาม PO-0001',[[AP,8000,0,'v1'],['1101',0,8000]]),
+E(16,'C','2026-12-13','PV-0004','จ่ายค่าไฟฟ้าและค่าน้ำประปา',[['5203',1200,0],['1101',0,1200]]),
+E(17,'G','2026-12-03','JV-0001','ซื้อชั้นวางสินค้าเป็นเงินเชื่อ',[['1201',4500,0],['2102',0,4500]]),
+E(18,'G','2026-12-08','JV-0002','เจ้าของนำรถกระบะส่วนตัวมาลงทุน',[['1203',150000,0],['3101',0,150000]]),
+E(19,'G','2026-12-15','JV-0003','รับคืนสินค้าชำรุด (น้ำดื่มบางแพ็กชำรุด)',[['4103',500,0],[AR,0,500,'c4']]),
+E(20,'G','2026-12-18','JV-0004','ค่าเสื่อมราคาชั้นวางสินค้า',[['5204',100,0],['1202',0,100]])],
 sample:true}}
 
 let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S||!S.accounts)S=sample();
@@ -192,14 +207,14 @@ function linesTable(L,foot=true){let d=0,c=0;return `<div class="scroll"><table>
 function formFor(b){
   const top=fld('วันที่',`<input name="date" type="date" value="${today()}" required>`)+fld('เลขที่เอกสาร',`<input name="doc" value="${nextDoc(b)}">`);
   let mid='';
-  if(b==='S')mid=fld('ลูกหนี้ (ลูกค้า)',`<select name="cust">${custO('')}</select>`)+fld('มูลค่าสินค้า (ก่อน VAT)',money('amt'))+`<label class="f chk"><input type="checkbox" name="vat" checked> คิดภาษีขาย 7%</label>`;
-  if(b==='P')mid=fld('เจ้าหนี้ (ผู้ขาย)',`<select name="vend">${vendO('')}</select>`)+fld('มูลค่าสินค้า (ก่อน VAT)',money('amt'))+`<label class="f chk"><input type="checkbox" name="vat" checked> มีภาษีซื้อ 7%</label>`;
+  if(b==='S')mid=fld('ลูกหนี้ (ลูกค้า)',`<select name="cust">${custO('')}</select>`)+fld('มูลค่าสินค้า (ก่อน VAT)',money('amt'))+`<label class="f chk"><input type="checkbox" name="vat"> คิดภาษีขาย 7%</label>`;
+  if(b==='P')mid=fld('เจ้าหนี้ (ผู้ขาย)',`<select name="vend">${vendO('')}</select>`)+fld('มูลค่าสินค้า (ก่อน VAT)',money('amt'))+`<label class="f chk"><input type="checkbox" name="vat"> มีภาษีซื้อ 7%</label>`;
   if(b==='R')mid=fld('ประเภทการรับ',`<select name="type">${opts([['ar','รับชำระหนี้จากลูกหนี้'],['cash','ขายสินค้าเป็นเงินสด'],['other','รายได้/รับเงินอื่น']],'ar')}</select>`)+fld('รับเข้า',cashO)
     +fld('ลูกหนี้',`<select name="cust">${custO('')}</select>`,'ar')+fld('บัญชีที่เครดิต',`<select name="acc">${accOpts('4201',['1101','1102',AR,AP])}</select>`,'other')
-    +fld('จำนวนเงิน',money('amt'))+fld('ส่วนลดจ่าย',money('disc'),'ar')+`<label class="f chk" data-m="cash"><input type="checkbox" name="vat" checked> คิดภาษีขาย 7%</label>`;
+    +fld('จำนวนเงิน',money('amt'))+fld('ส่วนลดจ่าย',money('disc'),'ar')+`<label class="f chk" data-m="cash"><input type="checkbox" name="vat"> คิดภาษีขาย 7%</label>`;
   if(b==='C')mid=fld('ประเภทการจ่าย',`<select name="type">${opts([['ap','จ่ายชำระหนี้เจ้าหนี้'],['cash','ซื้อสินค้าเป็นเงินสด'],['other','ค่าใช้จ่าย/จ่ายอื่น']],'ap')}</select>`)+fld('จ่ายจาก',cashO)
     +fld('เจ้าหนี้',`<select name="vend">${vendO('')}</select>`,'ap')+fld('บัญชีที่เดบิต',`<select name="acc">${accOpts('5202',['1101','1102',AR,AP])}</select>`,'other')
-    +fld('จำนวนเงิน',money('amt'))+fld('ส่วนลดรับ',money('disc'),'ap')+`<label class="f chk" data-m="cash"><input type="checkbox" name="vat" checked> มีภาษีซื้อ 7%</label>`;
+    +fld('จำนวนเงิน',money('amt'))+fld('ส่วนลดรับ',money('disc'),'ap')+`<label class="f chk" data-m="cash"><input type="checkbox" name="vat"> มีภาษีซื้อ 7%</label>`;
   const memo=fld('คำอธิบายรายการ',`<input name="memo" placeholder="เช่น ${b==='G'?'ปรับปรุงค่าเสื่อมราคา':'ตามใบกำกับภาษี'}">`);
   return `<form class="card" data-book="${b}"><div class="grid">${top}${mid}${memo}</div>${b==='G'?`<div id="grows"></div>`:''}<div class="pv"></div><div class="row"><button class="pri" type="submit">บันทึกและผ่านรายการ</button><span class="note">ระบบผ่านไปบัญชีแยกประเภททั่วไป${b==='G'?'':' และแยกประเภทย่อย'}ให้ทันที</span></div></form>`}
 function gRows(){return `<h3>รายการบัญชี</h3><div class="scroll"><table><thead><tr><th style="width:42%">บัญชี</th><th>รายตัว</th><th class="n">เดบิต</th><th class="n">เครดิต</th><th></th></tr></thead><tbody>${G.map((r,i)=>`<tr data-i="${i}"><td><select data-g="acc">${accOpts(r.acc)}</select></td><td>${r.acc===AR?`<select data-g="sub">${custO(r.sub)}</select>`:r.acc===AP?`<select data-g="sub">${vendO(r.sub)}</select>`:'<span class="mut">—</span>'}</td><td><input data-g="dr" type="number" step="0.01" min="0" value="${esc(r.dr)}" style="text-align:right"></td><td><input data-g="cr" type="number" step="0.01" min="0" value="${esc(r.cr)}" style="text-align:right"></td><td>${G.length>2?`<button type="button" class="sm" data-act="grm" aria-label="ลบบรรทัด">✕</button>`:''}</td></tr>`).join('')}</tbody></table></div><div class="row"><button type="button" class="sm" data-act="gadd">+ เพิ่มบรรทัด</button></div>`}
@@ -211,8 +226,8 @@ function bookTable(b){
   return `<div class="scroll"><table><thead><tr><th>วันที่</th><th>เลขที่</th><th>รายการ / บัญชี</th><th>เลขที่บัญชี</th><th class="n">เดบิต</th><th class="n">เครดิต</th><th></th></tr></thead><tbody>${es.map(e=>e.lines.map((l,i)=>{d+=l.dr;c+=l.cr;return `<tr class="${i?'':'first'}"><td class="num" style="text-align:left">${i?'':thDate(e.date)}</td><td>${i?'':esc(e.doc)}</td><td class="${l.cr?'ind':''}">${esc(acc(l.acc).name)}${l.sub?` <span class="mut">· ${esc(who(l))}</span>`:''}${i===e.lines.length-1&&e.memo?`<div class="mut" style="font-size:13px">(${esc(e.memo)})</div>`:''}</td><td><span class="tag ok" title="ผ่านรายการแล้ว">✓ ${esc(l.acc)}</span></td><td class="n">${fmt(l.dr)}</td><td class="n">${fmt(l.cr)}</td><td>${i?'':`<button class="sm" data-act="del" data-id="${e.id}">ลบ</button>`}</td></tr>`}).join('')).join('')}</tbody><tfoot><tr><td colspan="4">รวม ${es.length} รายการ</td><td class="n">${fmt(d)}</td><td class="n">${fmt(c)}</td><td></td></tr></tfoot></table></div>`}
 
 // ---------- views ----------
-let ledAcc='1101',subSel={c:'c1',v:'v1'},tbDate=today();
-const sampleNote=()=>S.sample?`<p class="note">ข้อมูลตัวอย่างของร้านสมมติ เปิดหน้า "ผังบัญชี / ตั้งค่า" เพื่อล้างข้อมูลและเริ่มบัญชีจริง</p>`:'';
+let ledAcc='1101',subSel={c:'c1',v:'v1'},tbDate=[today(),...S.entries.map(e=>e.date)].sort().pop();
+const sampleNote=()=>S.sample?`<p class="note">ข้อมูลตั้งต้น: รายการเดือนธันวาคมของร้านพันธมิตรน้ำแพ็ก</p>`:'';
 const V={};
 for(const b of 'PSRCG')V[BOOKS[b].hash]=()=>`<h2>${BOOKS[b].h}</h2><p class="lead">${BOOKS[b].d}</p>${formFor(b)}<h3>รายการใน${BOOKS[b].h}</h3>${bookTable(b)}${sampleNote()}`;
 
@@ -252,11 +267,11 @@ V.trial=()=>{
 
 V.setup=()=>`<h2>ผังบัญชีและยอดยกมา</h2><p class="lead">ยอดยกมาไม่ถูกบังคับให้สมดุล หากกรอกผิด งบทดลองจะแจ้งเตือนทันที ยอดยกมาของลูกหนี้/เจ้าหนี้กรอกรายตัวในหน้าแยกประเภทย่อย</p>
   <div class="scroll"><table><thead><tr><th>เลขที่</th><th>ชื่อบัญชี</th><th>หมวด</th><th class="n">ยอดยกมา เดบิต</th><th class="n">ยอดยกมา เครดิต</th></tr></thead><tbody>${accSorted().map(a=>{const o=openOf(a.code),ctl=a.code===AR||a.code===AP;return `<tr><td>${esc(a.code)}</td><td>${esc(a.name)}</td><td class="mut">${TYPES[a.type]||''}</td><td><input data-op="dr" data-c="${esc(a.code)}" type="number" step="0.01" min="0" value="${o>0?o:''}" ${ctl?'disabled title="คำนวณจากรายตัว"':''} style="text-align:right;min-width:110px"></td><td><input data-op="cr" data-c="${esc(a.code)}" type="number" step="0.01" min="0" value="${o<0?-o:''}" ${ctl?'disabled title="คำนวณจากรายตัว"':''} style="text-align:right;min-width:110px"></td></tr>`}).join('')}</tbody></table></div>
-  <form class="card" data-form="adda" style="margin-top:16px"><div class="grid">${fld('เลขที่บัญชี','<input name="code" required pattern="[0-9]{3,6}" placeholder="5204">')}${fld('ชื่อบัญชี','<input name="name" required placeholder="ค่าโฆษณา">')}${fld('หมวด',`<select name="type">${opts(Object.entries(TYPES),'X')}</select>`)}</div><div class="row"><button type="submit">เพิ่มบัญชี</button></div></form>
+  <form class="card" data-form="adda" style="margin-top:16px"><div class="grid">${fld('เลขที่บัญชี','<input name="code" required pattern="[0-9]{3,6}" placeholder="5205">')}${fld('ชื่อบัญชี','<input name="name" required placeholder="ค่าโฆษณา">')}${fld('หมวด',`<select name="type">${opts(Object.entries(TYPES),'X')}</select>`)}</div><div class="row"><button type="submit">เพิ่มบัญชี</button></div></form>
   <h3>สำรอง / นำเข้าข้อมูล</h3><div class="card"><p class="note" style="margin-top:0">ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้ (localStorage) ไม่มีค่าเซิร์ฟเวอร์ ควรสำรองเป็นไฟล์ JSON เป็นระยะ</p>
   <textarea id="io" rows="4" placeholder="วาง JSON ที่สำรองไว้ที่นี่เพื่อนำเข้า"></textarea>
   <div class="row"><button data-act="copy">คัดลอกข้อมูล (JSON)</button><button data-act="dl">ดาวน์โหลดไฟล์สำรอง</button><button data-act="imp">นำเข้าจากช่องด้านบน</button><label class="f" style="flex-direction:row;align-items:center;gap:6px">หรือไฟล์ <input id="file" type="file" accept=".json,application/json" style="min-height:0;width:auto"></label></div>
-  <div class="row"><button data-act="clear">ล้างข้อมูลทั้งหมด เริ่มบัญชีใหม่</button><button data-act="reset">โหลดข้อมูลตัวอย่าง</button></div></div>`;
+  <div class="row"><button data-act="clear">ล้างข้อมูลทั้งหมด เริ่มบัญชีใหม่</button><button data-act="reset">โหลดข้อมูลตั้งต้น (ธันวาคม)</button></div></div>`;
 
 // ---------- router ----------
 const main=document.getElementById('main');
@@ -305,7 +320,7 @@ main.addEventListener('click',e=>{
   if(a==='dl'){try{const u=URL.createObjectURL(new Blob([json()],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='accounting-'+today()+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(x){}toast('ถ้าไฟล์ไม่ดาวน์โหลด ให้ใช้ปุ่มคัดลอกแทน')}
   if(a==='imp')doImport(document.getElementById('io').value);
   if(a==='clear')arm(t,'กดอีกครั้งเพื่อล้าง',()=>{const s=sample();S={accounts:s.accounts,customers:[],vendors:[],opening:{},entries:[]};subSel={c:'',v:''};save();render();toast('ล้างข้อมูลแล้ว')});
-  if(a==='reset')arm(t,'กดอีกครั้งเพื่อโหลด',()=>{S=sample();subSel={c:'c1',v:'v1'};save();render();toast('โหลดข้อมูลตัวอย่างแล้ว')})});
+  if(a==='reset')arm(t,'กดอีกครั้งเพื่อโหลด',()=>{S=sample();subSel={c:'c1',v:'v1'};save();render();toast('โหลดข้อมูลเดือนธันวาคมแล้ว')})});
 
 addEventListener('hashchange',render);
 render();
