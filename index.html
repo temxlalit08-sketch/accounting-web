@@ -80,10 +80,20 @@ tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:var(--soft)}tr.se
 tr.flag td{background:var(--badbg)}
 .pill{margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--bad);color:#fff;font-size:12px;white-space:nowrap}
 .note{font-size:13px;color:var(--mut)}
+.sync{margin:-2px 8px 6px;font-size:12px;color:#A9C2BE;text-align:center}.sync.bad{color:#FFB4A9}
+@media(max-width:860px){.sync{margin:0 4px;flex:none;white-space:nowrap}}
+.navact{margin-top:auto;padding:16px 6px 0;display:flex;flex-direction:column;gap:8px}.navact button{background:transparent;color:#E8F0EE;border-color:#3C6A67;font-size:14px;min-height:40px}.navact button:hover{background:rgba(255,255,255,.07)}.navact button.armed{background:#D92D20;border-color:#D92D20;color:#fff}
+.fbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:12px 16px}.fbar .f{flex:0 1 170px}.fbar .q{display:flex;gap:6px;flex-wrap:wrap}
+button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.why{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.bk{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:6px;background:var(--y);color:#14201D;white-space:nowrap}
+.tacc{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink)}.tacc>div{min-width:0}.tacc>div+div{border-left:2px solid var(--ink)}.tacc h4{margin:6px 8px;text-align:center;font-size:13px;color:var(--mut);font-weight:500}
+@media(max-width:600px){.tacc{grid-template-columns:1fr}.tacc>div+div{border-left:0;border-top:2px solid var(--ink)}}
+button.warnb{background:var(--warnbg);border-color:var(--warnln)}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--g);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;transition:transform .25s,opacity .25s;z-index:9;opacity:0;pointer-events:none}
 #toast.on{transform:translateX(-50%) translateY(0);opacity:1}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
-@media(max-width:860px){nav{flex:1 1 100%;flex-direction:row;overflow-x:auto;gap:4px;padding:10px;align-items:center}nav p{display:none}.brand{flex:none;padding:0 6px 0 2px}.brand i{width:32px;height:32px}.brand b{font-size:15px;white-space:nowrap}.brand small{display:none}.chip{margin:0 4px;flex:none}nav a.l{flex:none}nav a.l em{display:none}}
+@media(max-width:860px){nav{flex:1 1 100%;flex-direction:row;overflow-x:auto;gap:4px;padding:10px;align-items:center}nav p{display:none}.brand{flex:none;padding:0 6px 0 2px}.brand i{width:32px;height:32px}.brand b{font-size:15px;white-space:nowrap}.brand small{display:none}.chip{margin:0 4px;flex:none}nav a.l{flex:none}nav a.l em{display:none}.navact{flex-direction:row;margin:0;padding:0 0 0 6px}.navact button{flex:none;white-space:nowrap}}
 @media(max-width:600px){table{font-size:13px}}
 </style>
 </head>
@@ -92,6 +102,9 @@ tr.flag td{background:var(--badbg)}
   <nav id="nav">
     <div class="brand"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></i><div><b>พันธมิตรน้ำแพ็ก</b><small>น้ำดื่มแบบแพ็ก ปลีกและส่ง · ไม่มี VAT</small></div></div>
     <a id="chip" class="chip" href="#trial">กำลังตรวจสอบ…</a>
+    <div id="sync" class="sync"></div>
+    <p>ภาพรวม</p>
+    <a class="l" href="#log"><b>≡</b>ทะเบียนรวมรายการค้า<em id="logc"></em></a>
     <p>เมนูบันทึก แยก 5 เล่ม</p>
     <a class="l" href="#purchase"><b>ซ</b>สมุดรายวันซื้อ<em data-c="P"></em></a>
     <a class="l" href="#sales"><b>ข</b>สมุดรายวันขาย<em data-c="S"></em></a>
@@ -104,6 +117,7 @@ tr.flag td{background:var(--badbg)}
     <p>รายงาน</p>
     <a class="l" href="#trial"><b>TB</b>งบทดลอง<i id="tbdot" class="dot" hidden>!</i></a>
     <a class="l" href="#setup"><b>⚙</b>ผังบัญชี / ตั้งค่า</a>
+    <div class="navact"><button type="button" data-act="reset">↺ โหลดข้อมูลชุดเดิม</button><button type="button" data-act="clear">ล้างข้อมูลทั้งหมด</button></div>
   </nav>
   <main id="main"></main>
 </div>
@@ -116,6 +130,7 @@ S:{h:'สมุดรายวันขาย',k:'ข',hash:'sales',pre:'INV-',d
 R:{h:'สมุดรายวันรับเงิน',k:'ร',hash:'receipt',pre:'RV-',d:'ทุกรายการที่ได้รับเงินสดหรือเงินฝากธนาคาร: รับชำระหนี้จากลูกหนี้ ขายสด หรือรายได้อื่น'},
 C:{h:'สมุดรายวันจ่ายเงิน',k:'จ',hash:'payment',pre:'PV-',d:'ทุกรายการที่จ่ายเงินสดหรือเงินฝากธนาคาร: จ่ายชำระเจ้าหนี้ ซื้อสด หรือค่าใช้จ่ายต่าง ๆ'},
 G:{h:'สมุดรายวันทั่วไป',k:'ท',hash:'general',pre:'JV-',d:'รายการที่บันทึกในสมุดเฉพาะไม่ได้ เช่น ปรับปรุง ถอนใช้ส่วนตัว ค่าเสื่อมราคา หรือรับคืนสินค้า ต้องเดบิตเท่ากับเครดิตจึงบันทึกได้'}};
+const SH={P:'รซ',S:'รข',R:'รร',C:'รจ',G:'รว'};
 const TYPES={A:'สินทรัพย์',L:'หนี้สิน',E:'ส่วนของเจ้าของ',R:'รายได้',X:'ค่าใช้จ่าย'};
 
 function sample(){
@@ -150,7 +165,49 @@ E(21,'G','2026-12-18','JV-0004','ค่าเสื่อมราคาชั�
 sample:true}}
 
 let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S||!S.accounts)S=sample();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}refreshChip()};
+// ---------- shared data (Firebase Firestore REST, no library) ----------
+// ใส่ค่าจาก Firebase console ตรงนี้ ถ้าเว้นว่าง ระบบจะเก็บข้อมูลในเครื่องนี้เท่านั้น
+const FB={projectId:'pmnp-accounting',apiKey:'AIzaSyBH76TJft40omFZGyTpoov4RzAG3WoFvtE',doc:'shops/pmnp'};
+const CLOUD=!!(FB.projectId&&FB.apiKey);
+const DOCURL=CLOUD?`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FB.projectId)}/databases/(default)/documents/${FB.doc}`:'';
+const clone=o=>JSON.parse(JSON.stringify(o));
+let base=null,baseTime=null,pushT=0,pushing=false,again=false,pendingRender=false,lastSync=null,syncErr='';
+const LISTS={entries:'id',customers:'id',vendors:'id',accounts:'code'};
+function diff(a,b){const d={lists:{},keys:{},open:{}};
+  for(const [k,id] of Object.entries(LISTS)){const A=new Map((a[k]||[]).map(x=>[x[id],JSON.stringify(x)])),B=new Map((b[k]||[]).map(x=>[x[id],x]));
+    const put=[...B.values()].filter(x=>A.get(x[id])!==JSON.stringify(x)),del=[...A.keys()].filter(i=>!B.has(i));if(put.length||del.length)d.lists[k]={put,del}}
+  const oa=a.opening||{},ob=b.opening||{};for(const c of new Set([...Object.keys(oa),...Object.keys(ob)]))if(oa[c]!==ob[c])d.open[c]=ob[c]??null;
+  for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(!(k in LISTS)&&k!=='opening'&&JSON.stringify(a[k])!==JSON.stringify(b[k]))d.keys[k]=b[k];
+  return d}
+const empty=d=>!Object.keys(d.lists).length&&!Object.keys(d.keys).length&&!Object.keys(d.open).length;
+function patch(r,d){r=clone(r);for(const [k,{put,del}] of Object.entries(d.lists)){const id=LISTS[k],drop=new Set([...del,...put.map(x=>x[id])]),old=r[k]||[];
+    const keep=old.filter(x=>!drop.has(x[id]));r[k]=keep.concat(put);if(k==='accounts'||k==='customers'||k==='vendors'){const order=new Map(old.map((x,i)=>[x[id],i]));r[k].sort((x,y)=>(order.get(x[id])??1e9)-(order.get(y[id])??1e9))}}
+  r.opening=r.opening||{};for(const [c,v] of Object.entries(d.open)){if(v==null)delete r.opening[c];else r.opening[c]=v}
+  for(const [k,v] of Object.entries(d.keys)){if(v===undefined)delete r[k];else r[k]=v}return r}
+async function fsGet(){const r=await fetch(DOCURL+'?key='+FB.apiKey,{cache:'no-store'});if(r.status===404)return{data:null,time:null};if(!r.ok)throw new Error('อ่านข้อมูลกลางไม่ได้ ('+r.status+')');
+  const j=await r.json();return{data:JSON.parse(j.fields?.data?.stringValue||'null'),time:j.updateTime}}
+async function fsPut(data,time){const pre=time?'&currentDocument.updateTime='+encodeURIComponent(time):'&currentDocument.exists=false';
+  const r=await fetch(DOCURL+'?key='+FB.apiKey+pre,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(data)}}})});
+  if(r.status===400||r.status===409||r.status===412){const t=await r.text();if(/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND|conflict/i.test(t))return null;throw new Error('บันทึกข้อมูลกลางไม่ได้ ('+r.status+')')}
+  if(!r.ok)throw new Error('บันทึกข้อมูลกลางไม่ได้ ('+r.status+')');return(await r.json()).updateTime}
+function showSync(t){const el=document.getElementById('sync');if(!el)return;el.className='sync'+(syncErr?' bad':'');
+  el.textContent=!CLOUD?'เก็บข้อมูลในเครื่องนี้เท่านั้น':syncErr?'⚠ '+syncErr+' · ใช้ข้อมูลในเครื่อง':t||(lastSync?'☁ ข้อมูลกลาง · อัปเดต '+lastSync.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'☁ กำลังเชื่อมข้อมูลกลาง…')}
+const busy=()=>!!(editId||document.activeElement?.closest?.('form'));
+function takeRemote(r){const same=JSON.stringify(r)===JSON.stringify(S);S=r;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(same)return;if(busy())pendingRender=true;else render();refreshChip()}
+async function push(){if(!CLOUD)return;if(pushing){again=true;return}pushing=true;showSync('☁ กำลังบันทึก…');
+  try{for(let i=0;i<5;i++){const snap=clone(S),d=base?diff(base,snap):null;if(base&&empty(d))break;
+      const rem=await fsGet(),next=rem.data?(d?patch(rem.data,d):rem.data):clone(S);
+      if(!rem.data&&base&&!d)break;
+      const t=await fsPut(next,rem.time);if(t){base=clone(next);baseTime=t;lastSync=new Date();syncErr='';const d2=diff(snap,S);if(empty(d2))takeRemote(clone(next));else{takeRemote(patch(next,d2));again=true}break}}
+  }catch(e){syncErr=e instanceof TypeError?'เชื่อมต่อข้อมูลกลางไม่ได้':e.message}finally{pushing=false;showSync();if(again){again=false;push()}}}
+async function pull(){if(!CLOUD||pushing)return;try{const rem=await fsGet();syncErr='';
+    if(!rem.data){await push();return}
+    const local=base?diff(base,S):null;
+    if(rem.time!==baseTime){base=clone(rem.data);baseTime=rem.time;if(local&&!empty(local)){S=patch(rem.data,local);push()}else takeRemote(clone(rem.data))}
+    else if(local&&!empty(local))push();
+    lastSync=new Date()}catch(e){syncErr=e instanceof TypeError?'เชื่อมต่อข้อมูลกลางไม่ได้':e.message}showSync()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}refreshChip();if(CLOUD){clearTimeout(pushT);pushT=setTimeout(push,250)}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const r2=n=>Math.round((+n||0)*100)/100;
 const fmt=n=>n?r2(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
@@ -177,6 +234,7 @@ function checks(asOf){
 function refreshChip(){const c=checks(),el=document.getElementById('chip'),ok=Math.abs(c.diff)<0.005&&c.arC===c.arS&&c.apC===c.apS&&!c.badE.length;
   el.className='chip'+(ok?'':' bad');el.textContent=ok?'✓ งบทดลองสมดุล':'⚠ '+(Math.abs(c.diff)>=0.005?'ไม่สมดุล ต่าง '+fmt(Math.abs(c.diff)):'พบรายการผิดปกติ');
   document.getElementById('tbdot').hidden=ok;
+  document.getElementById('logc').textContent=S.entries.length||'';
   document.querySelectorAll('nav em[data-c]').forEach(x=>x.textContent=S.entries.filter(e=>e.book===x.dataset.c).length||'')}
 
 // ---------- building entries ----------
@@ -189,8 +247,9 @@ function build(b,f){
     L=G.filter(r=>r.acc&&(+r.dr||+r.cr)).map(r=>({acc:r.acc,sub:(r.acc===AR||r.acc===AP)?r.sub:undefined,dr:r2(r.dr),cr:r2(r.cr)}));
     if(G.some(r=>+r.dr&&+r.cr))err='แต่ละบรรทัดใส่ได้ทั้งเดบิตหรือเครดิตอย่างใดอย่างหนึ่ง';
     else if(L.some(l=>(l.acc===AR||l.acc===AP)&&!l.sub))err='บัญชีคุมยอดลูกหนี้/เจ้าหนี้ ต้องเลือกรายตัว';
+    else if(L.some(l=>l.acc==='1101'||l.acc==='1102'))err='เงินสด/เงินฝากธนาคาร ต้องบันทึกในสมุดรายวันรับเงินหรือจ่ายเงิน';
     else if(L.length<2)err=err||'ต้องมีอย่างน้อย 2 บรรทัด';
-    else{const d=r2(L.reduce((s,l)=>s+l.dr-l.cr,0));if(d)err='เดบิตไม่เท่ากับเครดิต ต่าง '+fmt(Math.abs(d))}
+    else{const d=r2(L.reduce((s,l)=>s+l.dr-l.cr,0));if(d){err='เดบิตไม่เท่ากับเครดิต ต่าง '+fmt(Math.abs(d));return{L,err,imb:!!f.date&&L.some(l=>l.dr)&&L.some(l=>l.cr)}}}
     return{L,err}}
   if(!(amt>0))err=err||'กรุณาระบุจำนวนเงิน';
   if(disc<0||disc>=amt&&disc)err=err||'ส่วนลดต้องน้อยกว่าจำนวนเงิน';
@@ -227,9 +286,11 @@ function formFor(b){
   if(b==='C')mid=fld('ประเภทการจ่าย',`<select name="type">${opts([['ap','จ่ายชำระหนี้เจ้าหนี้'],['cash','ซื้อสินค้าเป็นเงินสด'],['other','ค่าใช้จ่าย/จ่ายอื่น']],'ap')}</select>`)+fld('จ่ายจาก',cashO)
     +fld('เจ้าหนี้',`<select name="vend">${vendO('')}</select>`,'ap')+fld('บัญชีที่เดบิต',`<select name="acc">${accOpts('5202',['1101','1102',AR,AP])}</select>`,'other')
     +fld('จำนวนเงิน',money('amt'))+fld('ส่วนลดรับ',money('disc'),'ap');
+  const whyF=`<label class="f" style="grid-column:1/-1"><span>เหตุผลที่บันทึกในเล่มนี้ (เว้นว่างได้ ระบบใส่ให้อัตโนมัติ)</span><input name="why" placeholder="${esc(WHY0[b])}"></label>`;
   const memo=fld('คำอธิบายรายการ',`<input name="memo" placeholder="เช่น ${b==='G'?'ปรับปรุงค่าเสื่อมราคา':b==='P'||b==='S'?'น้ำดื่มตราสิงห์ 100 แพ็ก':'ค่าเช่าร้านเดือนธันวาคม'}">`);
-  return `<form class="card" data-book="${b}"><div class="grid">${top}${mid}${memo}</div>${b==='G'?`<div id="grows"></div>`:''}<div class="pv"></div><div class="row"><button class="pri" type="submit">บันทึกและผ่านรายการ</button><span class="note">ระบบผ่านไปบัญชีแยกประเภททั่วไป${b==='G'?'':' และแยกประเภทย่อย'}ให้ทันที</span></div></form>`}
-function gRows(){return `<h3>รายการบัญชี</h3><div class="scroll"><table><thead><tr><th style="width:42%">บัญชี</th><th>รายตัว</th><th class="n">เดบิต</th><th class="n">เครดิต</th><th></th></tr></thead><tbody>${G.map((r,i)=>`<tr data-i="${i}"><td><select data-g="acc">${accOpts(r.acc)}</select></td><td>${r.acc===AR?`<select data-g="sub">${custO(r.sub)}</select>`:r.acc===AP?`<select data-g="sub">${vendO(r.sub)}</select>`:'<span class="mut">—</span>'}</td><td><input data-g="dr" type="number" step="0.01" min="0" value="${esc(r.dr)}" style="text-align:right"></td><td><input data-g="cr" type="number" step="0.01" min="0" value="${esc(r.cr)}" style="text-align:right"></td><td>${G.length>2?`<button type="button" class="sm" data-act="grm" aria-label="ลบบรรทัด">✕</button>`:''}</td></tr>`).join('')}</tbody></table></div><div class="row"><button type="button" class="sm" data-act="gadd">+ เพิ่มบรรทัด</button></div>`}
+  const ed=editId&&S.entries.find(x=>x.id===editId&&x.book===b);
+  return `<form class="card" data-book="${b}"${ed?' style="border:2px solid var(--y)"':''}>${ed?`<p class="warn" style="margin:0 0 12px">กำลังแก้ไขรายการ <b>${esc(ed.doc)}</b> แก้ข้อมูลแล้วกด "บันทึกการแก้ไข"</p>`:''}<div class="grid">${top}${mid}${memo}${whyF}</div>${b==='G'?`<div id="grows"></div>`:''}<div class="pv"></div><div class="row"><button class="pri" type="submit">${ed?'บันทึกการแก้ไข':'บันทึกและผ่านรายการ'}</button>${ed?'<button type="button" data-act="ecancel">ยกเลิกการแก้ไข</button>':''}<span class="note">ระบบผ่านไปบัญชีแยกประเภททั่วไป${b==='G'?'':' และแยกประเภทย่อย'}ให้ทันที</span></div></form>`}
+function gRows(){return `<h3>รายการบัญชี</h3><div class="scroll"><table><thead><tr><th style="width:42%">บัญชี</th><th>รายตัว</th><th class="n">เดบิต</th><th class="n">เครดิต</th><th></th></tr></thead><tbody>${G.map((r,i)=>`<tr data-i="${i}"><td><select data-g="acc">${accOpts(r.acc,['1101','1102'])}</select></td><td>${r.acc===AR?`<select data-g="sub">${custO(r.sub)}</select>`:r.acc===AP?`<select data-g="sub">${vendO(r.sub)}</select>`:'<span class="mut">—</span>'}</td><td><input data-g="dr" type="number" step="0.01" min="0" value="${esc(r.dr)}" style="text-align:right"></td><td><input data-g="cr" type="number" step="0.01" min="0" value="${esc(r.cr)}" style="text-align:right"></td><td>${G.length>2?`<button type="button" class="sm" data-act="grm" aria-label="ลบบรรทัด">✕</button>`:''}</td></tr>`).join('')}</tbody></table></div><div class="row"><button type="button" class="sm" data-act="gadd">+ เพิ่มบรรทัด</button><button type="button" class="sm" data-act="gtest">เติมรายการทดสอบ (Dr ≠ Cr)</button><span class="note">ไม่มีบัญชีเงินสด/ธนาคาร เพราะต้องใช้สมุดรับเงิน/จ่ายเงิน</span></div>`}
 
 const TM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -237,10 +298,28 @@ const sd=s=>{const [y,m,d]=s.split('-');return `${+d} ${TM[m-1]}`};
 const COLS={
   R:[['Dr เงินสด',l=>l.acc==='1101'?l.dr:0],['Dr ธนาคาร',l=>l.acc==='1102'?l.dr:0],['Dr ส่วนลดจ่าย',l=>l.acc==='4102'?l.dr:0],['Cr ลูกหนี้',l=>l.acc===AR?l.cr:0],['Cr ขาย',l=>l.acc==='4101'?l.cr:0],['Cr อื่น ๆ',null]],
   C:[['Dr ซื้อ',l=>l.acc==='5101'?l.dr:0],['Dr เจ้าหนี้',l=>l.acc===AP?l.dr:0],['Dr อื่น ๆ',null],['Cr ส่วนลดรับ',l=>l.acc==='5102'?l.cr:0],['Cr เงินสด',l=>l.acc==='1101'?l.cr:0],['Cr ธนาคาร',l=>l.acc==='1102'?l.cr:0]]};
-const delBtn=e=>`<button class="sm" data-act="del" data-id="${e.id}">ลบ</button>`;
+const WHY0={P:'ซื้อสินค้าเป็นเงินเชื่อ จึงบันทึกในสมุดรายวันซื้อ',S:'ขายสินค้าเป็นเงินเชื่อ จึงบันทึกในสมุดรายวันขาย',R:'มีเงินสดหรือเงินฝากธนาคารรับเข้า จึงบันทึกในสมุดรายวันรับเงิน',C:'มีเงินสดหรือเงินฝากธนาคารจ่ายออก จึงบันทึกในสมุดรายวันจ่ายเงิน',G:'ไม่มีเงินสดเกี่ยวข้อง และไม่ใช่การซื้อ/ขายสินค้าเงินเชื่อ จึงบันทึกในสมุดรายวันทั่วไป'};
+function whyOf(e){if(e.why)return e.why;const has=(a,s)=>e.lines.some(l=>l.acc===a&&l[s]>0);
+  if(e.book==='R'){const w=has('1102','dr')?'มีเงินฝากธนาคารรับเข้า':'มีเงินสดรับเข้า';return has('4101','cr')?'ขายสินค้าเป็นเงินสด (ไม่ใช่ขายเชื่อ จึงไม่ลงสมุดขาย) '+w+' จึงบันทึกในสมุดรายวันรับเงิน':has(AR,'cr')?'รับชำระหนี้จากลูกหนี้ '+w+' จึงบันทึกในสมุดรายวันรับเงิน':w+' จึงบันทึกในสมุดรายวันรับเงิน'}
+  if(e.book==='C'){const w=has('1102','cr')?'มีเงินฝากธนาคารจ่ายออก':'มีเงินสดจ่ายออก';return has('5101','dr')?'ซื้อสินค้าเป็นเงินสด (ไม่ใช่ซื้อเชื่อ จึงไม่ลงสมุดซื้อ) '+w+' จึงบันทึกในสมุดรายวันจ่ายเงิน':has(AP,'dr')?'จ่ายชำระหนี้เจ้าหนี้ '+w+' จึงบันทึกในสมุดรายวันจ่ายเงิน':w+' จึงบันทึกในสมุดรายวันจ่ายเงิน'}
+  if(e.book==='G'&&has(AR,'cr')&&has('4103','dr'))return 'รับคืนสินค้าจากลูกหนี้ ไม่มีเงินสดเกี่ยวข้อง จึงบันทึกในสมุดรายวันทั่วไป';
+  if(e.book==='G'&&has('2102','cr'))return 'ซื้อสินทรัพย์ที่ไม่ใช่สินค้าเป็นเงินเชื่อ ไม่เข้าสมุดรายวันซื้อ จึงบันทึกในสมุดรายวันทั่วไป';
+  return WHY0[e.book]}
+let REF={};
+function mkRefs(){REF={};for(const b of 'PSRCG')S.entries.filter(e=>e.book===b).sort(byDate).forEach((e,i)=>REF[e.id]=SH[b]+'.'+(Math.floor(i/10)+1))}
+let rng={from:'',to:''};
+const inR=e=>(!rng.from||e.date>=rng.from)&&(!rng.to||e.date<=rng.to);
+const rActive=()=>!!(rng.from||rng.to);
+function lastMonth(){const d=[today(),...S.entries.map(e=>e.date)].sort().pop(),[y,m]=d.split('-');return{from:`${y}-${m}-01`,to:`${y}-${m}-${String(new Date(+y,+m,0).getDate()).padStart(2,'0')}`}}
+function fbar(){const lm=lastMonth(),isM=rng.from===lm.from&&rng.to===lm.to,n=S.entries.filter(inR).length,[y,m]=lm.from.split('-'),bad=rng.from&&rng.to&&rng.from>rng.to;
+  return `<section class="card fbar"><span class="note" style="padding-bottom:12px">ช่วงเวลา</span>${fld('ตั้งแต่วันที่',`<input id="rfrom" type="date" value="${rng.from}">`)}${fld('ถึงวันที่',`<input id="rto" type="date" value="${rng.to}">`)}
+  <div class="q" style="padding-bottom:5px"><button type="button" class="sm" data-act="rmonth" aria-pressed="${isM}">${FULL[m-1]} ${+y+543}</button><button type="button" class="sm" data-act="rall" aria-pressed="${!rActive()}">ทั้งหมด</button></div>
+  <span class="note" style="padding-bottom:12px">${rActive()?`แสดง ${n} จาก ${S.entries.length} รายการ · แยกประเภทยกยอดก่อนช่วงมาเป็นยอดยกมา`:`ทั้งหมด ${S.entries.length} รายการ`}</span>${bad?'<span class="err" style="padding-bottom:12px">วันที่เริ่มอยู่หลังวันที่สิ้นสุด</span>':''}</section>`}
+const delBtn=e=>`<span style="display:inline-flex;gap:6px"><button class="sm" data-act="edit" data-id="${e.id}">แก้ไข</button><button class="sm" data-act="del" data-id="${e.id}">ลบ</button></span>`;
+let editId=null;
 function bookTable(b){
-  const es=S.entries.filter(e=>e.book===b).sort(byDate);
-  if(!es.length)return `<div class="empty">ยังไม่มีรายการใน${BOOKS[b].h} ลองบันทึกรายการแรกจากฟอร์มด้านบน</div>`;
+  const es=S.entries.filter(e=>e.book===b&&inR(e)).sort(byDate);
+  if(!es.length)return `<div class="empty">${rActive()&&S.entries.some(e=>e.book===b)?'ไม่มีรายการในช่วงเวลาที่เลือก':'ยังไม่มีรายการใน'+BOOKS[b].h+' ลองบันทึกรายการแรกจากฟอร์มด้านบน'}</div>`;
   const posted=e=>`<span class="tag ok" title="${esc(e.lines.map(l=>l.acc+' '+acc(l.acc).name).join(', '))}">✓ ${e.lines.some(l=>l.sub)?'GL + ย่อย':'GL'}</span>`;
   if(b==='P'||b==='S'){
     const ctl=b==='P'?AP:AR;let tot=0;
@@ -259,37 +338,51 @@ function bookTable(b){
   return `<div class="scroll"><table><thead><tr><th>วันที่</th><th>เลขที่</th><th>ชื่อบัญชีและคำอธิบาย</th><th class="n">เดบิต</th><th class="n">เครดิต</th><th></th></tr></thead><tbody>${es.map(e=>e.lines.map((l,i)=>{d+=l.dr;c+=l.cr;return `<tr class="${i?'cont':''}"><td class="num" style="text-align:left">${i?'':sd(e.date)}</td><td class="num" style="text-align:left">${i?'':esc(e.doc)}</td><td class="${l.cr?'ind':''}">${esc(acc(l.acc).name)}${l.sub?` <span class="mut">· ${esc(who(l))}</span>`:''}</td><td class="n">${fmt(l.dr)}</td><td class="n">${fmt(l.cr)}</td><td>${i?'':delBtn(e)}</td></tr>`}).join('')+(e.memo?`<tr class="cont"><td></td><td></td><td class="memo">(${esc(e.memo)})</td><td></td><td></td><td></td></tr>`:'')).join('')}</tbody><tfoot><tr><td colspan="3">รวม ${es.length} รายการ</td><td class="n">${fmt(d)}</td><td class="n">${fmt(c)}</td><td></td></tr></tfoot></table></div>`}
 
 // ---------- views ----------
-let ledAcc='1101',subSel={c:'c1',v:'v1'},tbDate=[today(),...S.entries.map(e=>e.date)].sort().pop();
+let ledView='table',logBook='',ledAcc='1101',subSel={c:'c1',v:'v1'},tbDate=[today(),...S.entries.map(e=>e.date)].sort().pop();
 const sampleNote=()=>S.sample?`<p class="note">ข้อมูลตั้งต้น: รายการเดือนธันวาคมของร้านพันธมิตรน้ำแพ็ก</p>`:'';
 const V={};
 const top=(crumb,h,lead)=>`<div><div class="crumb">${crumb}</div><h2>${h}</h2>${lead?`<p class="lead">${lead}</p>`:''}</div>`;
 const monthOf=es=>{const d=es.map(e=>e.date).sort().pop();if(!d)return '';const [y,m]=d.split('-');return ` · ${FULL[m-1]} ${+y+543}`};
-for(const b of 'PSRCG')V[BOOKS[b].hash]=()=>{const es=S.entries.filter(e=>e.book===b);return top('สมุดรายวัน › '+BOOKS[b].h.replace('สมุดรายวัน',''),BOOKS[b].h,BOOKS[b].d)+formFor(b)+`<section class="card"><div class="head"><h3>${BOOKS[b].h}${monthOf(es)}</h3><span class="note">${es.length} รายการ</span></div>${bookTable(b)}</section>${sampleNote()}`};
+for(const b of 'PSRCG')V[BOOKS[b].hash]=()=>{const es=S.entries.filter(e=>e.book===b&&inR(e));return top('สมุดรายวัน › '+BOOKS[b].h.replace('สมุดรายวัน',''),BOOKS[b].h,BOOKS[b].d)+formFor(b)+fbar()+`<section class="card"><div class="head"><h3>${BOOKS[b].h}${monthOf(es)}</h3><span class="note">${es.length} รายการ · หน้าบัญชี ${SH[b]}.1 เป็นต้นไป</span></div>${bookTable(b)}</section>${sampleNote()}`};
 
-function ledgerRows(lines,open){let b=open;return `<tr><td colspan="3" class="mut">ยอดยกมา</td><td></td><td></td><td class="n">${fmtB(open)}</td></tr>`+lines.map(({e,l})=>{b=r2(b+l.dr-l.cr);return `<tr><td class="num" style="text-align:left">${sd(e.date)}</td><td>${esc(e.memo||acc(l.acc).name)}${l.sub?` <span class="mut">· ${esc(who(l))}</span>`:''}</td><td><span class="tag">${BOOKS[e.book].k} · ${esc(e.doc)}</span></td><td class="n">${fmt(l.dr)}</td><td class="n">${fmt(l.cr)}</td><td class="n">${fmtB(b)}</td></tr>`}).join('')}
+function cut(lines,open){let o=open;const cur=[];for(const x of lines){if(rng.to&&x.e.date>rng.to)continue;if(rng.from&&x.e.date<rng.from)o=r2(o+x.l.dr-x.l.cr);else cur.push(x)}return{o,cur}}
+const refTag=e=>`<span class="tag" title="${esc(BOOKS[e.book].h+' '+e.doc)}">${REF[e.id]||SH[e.book]} · ${esc(e.doc)}</span>`;
+function ledgerRows(lines,open){let b=open;return `<tr><td colspan="3" class="mut">ยอดยกมา${rng.from?' '+sd(rng.from):''}</td><td></td><td></td><td class="n">${fmtB(open)}</td></tr>`+lines.map(({e,l})=>{b=r2(b+l.dr-l.cr);return `<tr><td class="num" style="text-align:left">${sd(e.date)}</td><td>${esc(e.memo||acc(l.acc).name)}${l.sub?` <span class="mut">· ${esc(who(l))}</span>`:''}</td><td>${refTag(e)}</td><td class="n">${fmt(l.dr)}</td><td class="n">${fmt(l.cr)}</td><td class="n">${fmtB(b)}</td></tr>`}).join('')}
+function tAcc(lines,open){const L=[],Rr=[];if(open>0)L.push(['ยอดยกมา','',open]);if(open<0)Rr.push(['ยอดยกมา','',-open]);for(const {e,l} of lines){if(l.dr)L.push([sd(e.date)+' '+(e.memo||''),REF[e.id],l.dr]);if(l.cr)Rr.push([sd(e.date)+' '+(e.memo||''),REF[e.id],l.cr])}
+  const sd_=L.reduce((t,x)=>t+x[2],0),sc=Rr.reduce((t,x)=>t+x[2],0),net=r2(sd_-sc);
+  const side=(arr,h,tot,bl)=>`<div><h4>${h}</h4><div class="scroll"><table><tbody>${arr.map(([t,r,v])=>`<tr><td>${esc(t)}${r?` <span class="tag">${r}</span>`:''}</td><td class="n">${fmt(v)}</td></tr>`).join('')||'<tr><td class="mut">—</td><td></td></tr>'}</tbody><tfoot><tr><td>รวม</td><td class="n">${fmt(tot)||'0.00'}</td></tr>${bl?`<tr><td>ยอดคงเหลือ</td><td class="n">${bl}</td></tr>`:''}</tfoot></table></div></div>`;
+  return `<div class="tacc">${side(L,'เดบิต (Dr)',sd_,net>0?fmt(net):'')}${side(Rr,'เครดิต (Cr)',sc,net<0?fmt(-net):net===0?'0.00':'')}</div>`}
 const ledHead=`<thead><tr><th>วันที่</th><th>รายการ</th><th>อ้างอิง</th><th class="n">เดบิต</th><th class="n">เครดิต</th><th class="n">คงเหลือ</th></tr></thead>`;
 V.ledger=()=>{
-  const a=acc(ledAcc),lines=S.entries.slice().sort(byDate).flatMap(e=>e.lines.filter(l=>l.acc===ledAcc).map(l=>({e,l})));
-  let run=openOf(ledAcc),neg=false;for(const {l} of lines){run=r2(run+l.dr-l.cr);if(run<0)neg=true}if(openOf(ledAcc)<0)neg=true;
+  const a=acc(ledAcc),all=S.entries.slice().sort(byDate).flatMap(e=>e.lines.filter(l=>l.acc===ledAcc).map(l=>({e,l}))),{o:op,cur:lines}=cut(all,openOf(ledAcc));
+  let run=openOf(ledAcc),neg=false;for(const {l} of all){run=r2(run+l.dr-l.cr);if(run<0)neg=true}if(openOf(ledAcc)<0)neg=true;
   const warn=(ledAcc==='1101'||ledAcc==='1102')&&neg?`<p class="warn">ยอด${esc(a.name)}ติดลบในบางวัน ถ้าร้านมี${esc(a.name)}ต้นงวด ให้กรอกยอดยกมาที่หน้า <a href="#setup">ผังบัญชี / ตั้งค่า</a></p>`:'';
-  return top('บัญชีแยกประเภท','บัญชีแยกประเภททั่วไป','ทุกรายการจากสมุดรายวันทั้ง 5 เล่มผ่านมาที่นี่อัตโนมัติ ถ้าเกี่ยวกับลูกหนี้หรือเจ้าหนี้ จะลงแยกประเภทย่อยรายตัวพร้อมกัน')+`
-  <div class="two"><section class="card"><div class="head"><h3>ยอดคงเหลือ ${S.accounts.length} บัญชี</h3></div><div class="scroll"><table><tbody>${accSorted().map(x=>`<tr class="click${x.code===ledAcc?' sel':''}" data-act="pick" data-c="${esc(x.code)}"><td class="mut">${esc(x.code)}</td><td>${esc(x.name)}${x.code===AR||x.code===AP?' <span class="tag">คุมยอด</span>':''}</td><td class="n">${fmtB(bal(x.code))}</td></tr>`).join('')}</tbody></table></div></section>
+  return top('บัญชีแยกประเภท','บัญชีแยกประเภททั่วไป','ทุกรายการจากสมุดรายวันทั้ง 5 เล่มผ่านมาที่นี่อัตโนมัติ ถ้าเกี่ยวกับลูกหนี้หรือเจ้าหนี้ จะลงแยกประเภทย่อยรายตัวพร้อมกัน อ้างอิงหน้าบัญชี รซ รข รร รจ รว')+fbar()+`
+  <div class="two"><section class="card"><div class="head"><h3>ยอดคงเหลือ ${S.accounts.length} บัญชี</h3></div><div class="scroll"><table><tbody>${accSorted().map(x=>`<tr class="click${x.code===ledAcc?' sel':''}" data-act="pick" data-c="${esc(x.code)}"><td class="mut">${esc(x.code)}</td><td>${esc(x.name)}${x.code===AR||x.code===AP?' <span class="tag">คุมยอด</span>':''}</td><td class="n">${fmtB(bal(x.code,rng.to))}</td></tr>`).join('')}</tbody></table></div></section>
   <section class="card wide"><div class="head"><h3>${esc(a.code)} ${esc(a.name)}</h3><span class="note">${TYPES[a.type]||''} · ${lines.length} รายการ</span></div>${warn}
-  ${fld('เลือกบัญชี',`<select id="ledsel">${accOpts(ledAcc)}</select>`)}
-  <div class="scroll" style="margin-top:12px"><table>${ledHead}<tbody>${ledgerRows(lines,openOf(ledAcc))}</tbody><tfoot><tr><td colspan="5">ยอดคงเหลือ</td><td class="n">${fmtB(bal(ledAcc))}</td></tr></tfoot></table></div>
+  <div class="row" style="margin-top:0;align-items:flex-end">${fld('เลือกบัญชี',`<select id="ledsel">${accOpts(ledAcc)}</select>`)}<div class="q" style="display:flex;gap:6px"><button type="button" class="sm" data-act="lv" data-v="table" aria-pressed="${ledView==='table'}">ตารางแยกประเภท</button><button type="button" class="sm" data-act="lv" data-v="t" aria-pressed="${ledView==='t'}">บัญชีตัว T</button></div></div>
+  <div style="margin-top:12px">${ledView==='t'?tAcc(lines,op):`<div class="scroll"><table>${ledHead}<tbody>${ledgerRows(lines,op)}</tbody><tfoot><tr><td colspan="5">ยอดคงเหลือ${rng.to?' ณ '+sd(rng.to):''}</td><td class="n">${fmtB(bal(ledAcc,rng.to))}</td></tr></tfoot></table></div>`}</div>
   ${lines.length?'':'<p class="note">บัญชีนี้ยังไม่มีการเคลื่อนไหว</p>'}</section></div>`};
 
 function subPanel(k){
-  const list=k==='c'?S.customers:S.vendors,ctl=k==='c'?AR:AP,sel=subSel[k],ctlB=bal(ctl),sum=r2(list.reduce((s,p)=>s+subBal(k,p.id),0)),ok=ctlB===sum;
+  const list=k==='c'?S.customers:S.vendors,ctl=k==='c'?AR:AP,sel=subSel[k],ctlB=bal(ctl,rng.to),sum=r2(list.reduce((s,p)=>s+subBal(k,p.id,rng.to),0)),ok=ctlB===sum;
   const p=list.find(x=>x.id===sel);
-  const lines=p?S.entries.slice().sort(byDate).flatMap(e=>e.lines.filter(l=>l.acc===ctl&&l.sub===sel).map(l=>({e,l}))):[];
+  const sp=p?cut(S.entries.slice().sort(byDate).flatMap(e=>e.lines.filter(l=>l.acc===ctl&&l.sub===sel).map(l=>({e,l}))),k==='c'?+p.open||0:-(+p.open||0)):{o:0,cur:[]};
   return `<section class="card"><div class="head"><h3>${k==='c'?'แยกประเภทย่อยลูกหนี้การค้า':'แยกประเภทย่อยเจ้าหนี้การค้า'}</h3><span class="note">${list.length} ราย</span></div>
-  <div class="scroll"><table><thead><tr><th>ชื่อ</th><th class="n">ยอดคงเหลือ</th></tr></thead><tbody>${list.map(x=>`<tr class="click${x.id===sel?' sel':''}" data-act="sub" data-k="${k}" data-id="${esc(x.id)}"><td>${esc(x.name)}</td><td class="n">${fmtB(subBal(k,x.id))}</td></tr>`).join('')||'<tr><td colspan="2" class="mut">ยังไม่มีรายชื่อ</td></tr>'}</tbody>
-  <tfoot><tr><td>รวมแยกประเภทย่อย</td><td class="n">${fmtB(sum)}</td></tr></tfoot></table></div>
+  <div class="scroll"><table><thead><tr><th>ชื่อ</th><th class="n">ยอดคงเหลือ</th><th></th></tr></thead><tbody>${list.map(x=>`<tr class="click${x.id===sel?' sel':''}" data-act="sub" data-k="${k}" data-id="${esc(x.id)}"><td>${esc(x.name)}</td><td class="n">${fmtB(subBal(k,x.id,rng.to))}</td><td style="width:1%"><button type="button" class="sm" data-act="delp" data-k="${k}" data-id="${esc(x.id)}">ลบ</button></td></tr>`).join('')||'<tr><td colspan="3" class="mut">ยังไม่มีรายชื่อ</td></tr>'}</tbody>
+  <tfoot><tr><td>รวมแยกประเภทย่อย</td><td class="n">${fmtB(sum)}</td><td></td></tr></tfoot></table></div>
   <ul class="checks" style="margin-top:10px"><li class="${ok?'':'x'}"><b>${ok?'✓':'!'}</b><span>บัญชีคุมยอด ${ctl} ${esc(acc(ctl).name)} = ${fmtB(ctlB)} ${ok?'ตรงกับผลรวมรายตัว':'ไม่ตรงกับผลรวมรายตัว ต่าง '+fmt(Math.abs(ctlB-sum))}</span></li></ul>
-  ${p?`<h3 style="margin-top:16px">${esc(p.name)}</h3><div class="scroll"><table>${ledHead}<tbody>${ledgerRows(lines,k==='c'?+p.open||0:-(+p.open||0))}</tbody><tfoot><tr><td colspan="5">ยอดคงเหลือ</td><td class="n">${fmtB(subBal(k,p.id))}</td></tr></tfoot></table></div>`:''}
+  ${p?`<h3 style="margin-top:16px">${esc(p.name)}</h3><div class="scroll"><table>${ledHead}<tbody>${ledgerRows(sp.cur,sp.o)}</tbody><tfoot><tr><td colspan="5">ยอดคงเหลือ</td><td class="n">${fmtB(subBal(k,p.id,rng.to))}</td></tr></tfoot></table></div>`:''}
   <form data-form="addp" data-k="${k}" style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)"><div class="grid">${fld(k==='c'?'เพิ่มลูกหนี้':'เพิ่มเจ้าหนี้','<input name="name" required placeholder="ชื่อร้าน/บริษัท">')}${fld('ยอดยกมา',money('open'))}</div><div class="row"><button type="submit">เพิ่มรายชื่อ</button></div></form></section>`}
-V.subledger=()=>top('บัญชีแยกประเภท','แยกประเภทย่อย ลูกหนี้ / เจ้าหนี้','ขายเชื่อ ซื้อเชื่อ รับชำระ จ่ายชำระ และรับคืนสินค้า ผ่านมาที่บัญชีรายตัวพร้อมกับบัญชีคุมยอดในแยกประเภททั่วไป')+`<div class="two">${subPanel('c')}${subPanel('v')}</div>`;
+V.subledger=()=>top('บัญชีแยกประเภท','แยกประเภทย่อย ลูกหนี้ / เจ้าหนี้','ขายเชื่อ ซื้อเชื่อ รับชำระ จ่ายชำระ และรับคืนสินค้า ผ่านมาที่บัญชีรายตัวพร้อมกับบัญชีคุมยอดในแยกประเภททั่วไป')+fbar()+`<div class="two">${subPanel('c')}${subPanel('v')}</div>`;
+
+V.log=()=>{const es=S.entries.filter(e=>inR(e)&&(!logBook||e.book===logBook)).sort(byDate);let tot=0;
+  const rows=es.map(e=>{const d=r2(e.lines.reduce((t,l)=>t+l.dr,0)),c=r2(e.lines.reduce((t,l)=>t+l.cr,0));tot+=d;
+    return `<tr><td class="num" style="text-align:left">${sd(e.date)}</td><td class="num" style="text-align:left">${esc(e.doc)}<div><span class="bk">${SH[e.book]}</span></div></td><td><b style="font-weight:600">${esc(e.memo||'')}</b>${e.test?' <span class="pill">ทดสอบ</span>':''}<span class="why">${esc(whyOf(e))}</span></td>
+    <td>${e.lines.map(l=>`<div class="${l.cr?'ind':''}" style="${l.cr?'padding-left:18px':''}"><span class="mut">${l.dr?'Dr':'Cr'}</span> ${esc(acc(l.acc).name)}${l.sub?` <span class="mut">· ${esc(who(l))}</span>`:''} <span class="num" style="float:right">${fmt(l.dr||l.cr)}</span></div>`).join('')}</td>
+    <td class="n">${fmt(d)}${d!==c?`<div class="pill" style="margin:4px 0 0">Cr ${fmt(c)}</div>`:''}</td><td><span class="tag">${REF[e.id]}</span></td><td>${delBtn(e)}</td></tr>`}).join('');
+  return top('ภาพรวม','ทะเบียนรวมรายการค้า','รายการค้าทุกเล่มเรียงตามวันที่ พร้อมคู่บัญชีและเหตุผลที่เลือกบันทึกในสมุดรายวันเล่มนั้น')+fbar()+`<section class="card"><div class="head"><h3>รายการค้า ${es.length} รายการ</h3>${fld('แสดงเฉพาะ',`<select id="logbook">${opts([...'PSRCG'].map(b=>[b,SH[b]+' '+BOOKS[b].h]),logBook,'ทุกเล่ม')}</select>`)}</div>
+  ${es.length?`<div class="scroll"><table style="min-width:860px"><thead><tr><th>วันที่</th><th>เลขที่ / เล่ม</th><th>รายการ / เหตุผลที่เลือกเล่มนี้</th><th style="min-width:250px">คู่บัญชี</th><th class="n">จำนวนเงิน</th><th>หน้าบัญชี</th><th></th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="4">รวมยอดเดบิต ${es.length} รายการ</td><td class="n">${fmt(tot)}</td><td colspan="2"></td></tr></tfoot></table></div>`:'<div class="empty">ไม่มีรายการในช่วงเวลาที่เลือก</div>'}</section>`};
 
 V.trial=()=>{
   const c=checks(tbDate),ok=Math.abs(c.diff)<0.005,ad=Math.abs(c.diff);let rows=accSorted().map(a=>({a,b:bal(a.code,tbDate)})).filter(x=>Math.abs(x.b)>=0.005);
@@ -312,7 +405,7 @@ V.trial=()=>{
   <section class="card"><h3 style="margin-bottom:4px">การตรวจสอบ</h3><ul class="checks">${items.map(([g,t])=>`<li class="${g?'':'x'}"><b>${g?'✓':'!'}</b><span>${t}</span></li>`).join('')}</ul></section></div></div>`};
 
 V.setup=()=>top('ตั้งค่า','ผังบัญชีและยอดยกมา','ยอดยกมาไม่ถูกบังคับให้สมดุล หากกรอกผิด งบทดลองจะแจ้งเตือนทันที ยอดยกมาของลูกหนี้/เจ้าหนี้กรอกรายตัวในหน้าแยกประเภทย่อย')+`
-  <section class="card"><div class="scroll"><table><thead><tr><th>เลขที่</th><th>ชื่อบัญชี</th><th>หมวด</th><th class="n">ยอดยกมา เดบิต</th><th class="n">ยอดยกมา เครดิต</th></tr></thead><tbody>${accSorted().map(a=>{const o=openOf(a.code),ctl=a.code===AR||a.code===AP;return `<tr><td>${esc(a.code)}</td><td>${esc(a.name)}</td><td class="mut">${TYPES[a.type]||''}</td><td><input data-op="dr" data-c="${esc(a.code)}" type="number" step="0.01" min="0" value="${o>0?o:''}" ${ctl?'disabled title="คำนวณจากรายตัว"':''} style="text-align:right;min-width:110px"></td><td><input data-op="cr" data-c="${esc(a.code)}" type="number" step="0.01" min="0" value="${o<0?-o:''}" ${ctl?'disabled title="คำนวณจากรายตัว"':''} style="text-align:right;min-width:110px"></td></tr>`}).join('')}</tbody></table></div></section>
+  <section class="card"><div class="scroll"><table><thead><tr><th>เลขที่</th><th>ชื่อบัญชี</th><th>หมวด</th><th class="n">ยอดยกมา เดบิต</th><th class="n">ยอดยกมา เครดิต</th><th></th></tr></thead><tbody>${accSorted().map(a=>{const o=openOf(a.code),ctl=a.code===AR||a.code===AP;return `<tr><td>${esc(a.code)}</td><td>${esc(a.name)}</td><td class="mut">${TYPES[a.type]||''}</td><td><input data-op="dr" data-c="${esc(a.code)}" type="number" step="0.01" min="0" value="${o>0?o:''}" ${ctl?'disabled title="คำนวณจากรายตัว"':''} style="text-align:right;min-width:110px"></td><td><input data-op="cr" data-c="${esc(a.code)}" type="number" step="0.01" min="0" value="${o<0?-o:''}" ${ctl?'disabled title="คำนวณจากรายตัว"':''} style="text-align:right;min-width:110px"></td><td>${ctl?'':`<button type="button" class="sm" data-act="dela" data-c="${esc(a.code)}">ลบ</button>`}</td></tr>`}).join('')}</tbody></table></div></section>
   <form class="card" data-form="adda"><div class="grid">${fld('เลขที่บัญชี','<input name="code" required pattern="[0-9]{3,6}" placeholder="5205">')}${fld('ชื่อบัญชี','<input name="name" required placeholder="ค่าโฆษณา">')}${fld('หมวด',`<select name="type">${opts(Object.entries(TYPES),'X')}</select>`)}</div><div class="row"><button type="submit">เพิ่มบัญชี</button></div></form>
   <div class="card"><h3>สำรอง / นำเข้าข้อมูล</h3><p class="note">ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้ (localStorage) ไม่มีค่าเซิร์ฟเวอร์ ควรสำรองเป็นไฟล์ JSON เป็นระยะ</p>
   <textarea id="io" rows="4" placeholder="วาง JSON ที่สำรองไว้ที่นี่เพื่อนำเข้า"></textarea>
@@ -322,16 +415,30 @@ V.setup=()=>top('ตั้งค่า','ผังบัญชีและยอ
 // ---------- router ----------
 const main=document.getElementById('main');
 function render(){
-  const h=location.hash.slice(1),v=V[h]?h:'purchase';
-  main.innerHTML=V[v]();
+  const h=location.hash.slice(1),v=V[h]?h:'log';
+  mkRefs();main.innerHTML=V[v]();
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+v));
-  const f=main.querySelector('form[data-book]');if(f){if(f.dataset.book==='G')document.getElementById('grows').innerHTML=gRows();upd(f)}
+  const f=main.querySelector('form[data-book]'),ed=f&&editId&&S.entries.find(x=>x.id===editId&&x.book===f.dataset.book);if(editId&&!ed)editId=null;if(ed)fillEdit(f,ed);if(f){if(f.dataset.book==='G')document.getElementById('grows').innerHTML=gRows();upd(f)}
   refreshChip()}
+function fillEdit(f,e){const set=(n,v)=>{const el=f.elements[n];if(el)el.value=v??''};
+  set('date',e.date);set('doc',e.doc);set('memo',e.memo);set('why',e.why||'');
+  const L=e.lines,find=(a,s)=>L.find(l=>l.acc===a&&l[s]>0),sum=(a,s)=>r2(L.filter(l=>l.acc===a).reduce((t,l)=>t+l[s],0));
+  if(e.book==='P'){set('vend',find(AP,'cr')?.sub);set('amt',sum(AP,'cr'))}
+  if(e.book==='S'){set('cust',find(AR,'dr')?.sub);set('amt',sum(AR,'dr'))}
+  if(e.book==='R'){const c=L.find(l=>(l.acc==='1101'||l.acc==='1102')&&l.dr);set('cash',c?.acc||'1101');
+    if(find(AR,'cr')){set('type','ar');set('cust',find(AR,'cr').sub);set('amt',sum(AR,'cr'));set('disc',sum('4102','dr')||'')}
+    else if(L.length===2&&find('4101','cr')){set('type','cash');set('amt',sum('4101','cr'))}
+    else{const o=L.find(l=>l.cr&&l!==c);set('type','other');set('acc',o?.acc);set('amt',o?.cr)}}
+  if(e.book==='C'){const c=L.find(l=>(l.acc==='1101'||l.acc==='1102')&&l.cr);set('cash',c?.acc||'1101');
+    if(find(AP,'dr')){set('type','ap');set('vend',find(AP,'dr').sub);set('amt',sum(AP,'dr'));set('disc',sum('5102','cr')||'')}
+    else if(L.length===2&&find('5101','dr')){set('type','cash');set('amt',sum('5101','dr'))}
+    else{const o=L.find(l=>l.dr);set('type','other');set('acc',o?.acc);set('amt',o?.dr)}}
+  if(e.book==='G')G=L.map(l=>({acc:l.acc,sub:l.sub||'',dr:l.dr?String(l.dr):'',cr:l.cr?String(l.cr):''}))}
 function upd(f){
   const d=Object.fromEntries(new FormData(f));
   f.querySelectorAll('[data-m]').forEach(el=>el.hidden=!el.dataset.m.split(' ').includes(d.type));
-  const {L,err}=build(f.dataset.book,d);
-  f.querySelector('.pv').innerHTML=`<h4>รายการที่จะผ่านไปบัญชีแยกประเภท</h4>${L.length?linesTable(L):'<p class="mut" style="margin:0">กรอกข้อมูลเพื่อดูรายการเดบิต/เครดิต</p>'}${err?`<p class="err">${esc(err)}</p>`:''}`}
+  const {L,err,imb}=build(f.dataset.book,d);
+  f.querySelector('.pv').innerHTML=`<h4>รายการที่จะผ่านไปบัญชีแยกประเภท</h4>${L.length?linesTable(L):'<p class="mut" style="margin:0">กรอกข้อมูลเพื่อดูรายการเดบิต/เครดิต</p>'}${err?`<p class="err">${esc(err)}</p>`:''}${imb?`<div class="warn" style="margin-top:10px">รายการนี้จะทำให้งบทดลองไม่สมดุล ใช้เพื่อทดสอบคำเตือนเท่านั้น<div class="row" style="margin-top:8px"><button type="button" class="warnb" data-act="force">ยืนยันบันทึกเพื่อทดสอบระบบ (Force Save)</button></div></div>`:''}`}
 
 main.addEventListener('input',e=>{
   const t=e.target,f=t.closest('form[data-book]');
@@ -339,24 +446,44 @@ main.addEventListener('input',e=>{
   if(f)upd(f);
   if(t.dataset.op){const c=t.dataset.c,row=t.closest('tr'),dr=+row.querySelector('[data-op=dr]').value||0,cr=+row.querySelector('[data-op=cr]').value||0;S.opening[c]=r2(dr-cr);save()}
   if(t.id==='tbdate'&&t.value){tbDate=t.value;render()}
-  if(t.id==='ledsel'){ledAcc=t.value;render()}});
+  if(t.id==='ledsel'){ledAcc=t.value;render()}
+  if(t.id==='logbook'){logBook=t.value;render()}
+  if(t.id==='rfrom'||t.id==='rto'){rng[t.id==='rfrom'?'from':'to']=t.value;if(rng.to)tbDate=rng.to;render()}});
 main.addEventListener('change',e=>{if(e.target.id==='file'&&e.target.files[0]){const r=new FileReader();r.onload=()=>doImport(r.result);r.readAsText(e.target.files[0])}});
 function doImport(txt){try{const d=JSON.parse(txt);if(!Array.isArray(d.accounts)||!Array.isArray(d.entries))throw 0;S=d;save();render();toast('นำเข้าข้อมูลแล้ว')}catch(x){toast('ไฟล์ไม่ถูกต้อง')}}
 
 main.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
   if(f.dataset.book){const b=f.dataset.book,{L,err}=build(b,d);if(err){upd(f);toast(err);return}
-    const id=Math.max(0,...S.entries.map(x=>x.id))+1;
-    S.entries.push({id,book:b,date:d.date,doc:d.doc||nextDoc(b),memo:[d.memo,d.terms?'เงื่อนไข '+d.terms:''].filter(Boolean).join(' ')||'',lines:L});
-    if(b==='G')G=[{acc:'',sub:'',dr:'',cr:''},{acc:'',sub:'',dr:'',cr:''}];
-    save();render();toast('บันทึกแล้ว · ผ่านรายการ '+L.length+' บรรทัด')}
+    addEntry(b,d,L)}
   if(f.dataset.form==='addp'){const k=f.dataset.k,list=k==='c'?S.customers:S.vendors,id=k+Date.now().toString(36);list.push({id,name:d.name.trim(),open:r2(d.open)});subSel[k]=id;save();render();toast('เพิ่มรายชื่อแล้ว')}
   if(f.dataset.form==='adda'){if(S.accounts.some(a=>a.code===d.code)){toast('เลขที่บัญชีนี้มีอยู่แล้ว');return}S.accounts.push({code:d.code,name:d.name.trim(),type:d.type});save();render();toast('เพิ่มบัญชีแล้ว')}});
 
+function addEntry(b,d,L,test){const old=editId&&S.entries.find(x=>x.id===editId);if(old){S.entries.splice(S.entries.indexOf(old),1)}const id=old?old.id:Date.now()*1000+Math.floor(Math.random()*1000),e={id,book:b,date:d.date,doc:d.doc||nextDoc(b),memo:[d.memo,d.terms?'เงื่อนไข '+d.terms:''].filter(Boolean).join(' ')||'',lines:L};
+  if(d.why&&d.why.trim())e.why=d.why.trim();if(test)e.test=true;S.entries.push(e);
+  if(rng.from&&e.date<rng.from)rng.from=e.date;if(rng.to&&e.date>rng.to)rng.to=e.date;
+  if(b==='G')G=[{acc:'',sub:'',dr:'',cr:''},{acc:'',sub:'',dr:'',cr:''}];
+  if(e.date>tbDate)tbDate=e.date;
+  editId=null;save();render();toast(old?'แก้ไขรายการ '+e.doc+' แล้ว · ผ่านรายการใหม่ '+L.length+' บรรทัด':test?'บันทึกรายการทดสอบแล้ว · ดูคำเตือนที่งบทดลอง':'บันทึกแล้ว · ผ่านรายการ '+L.length+' บรรทัด')}
 function arm(btn,label,fn){if(btn.classList.contains('armed')){fn();return}const o=btn.textContent;btn.classList.add('armed');btn.textContent=label;setTimeout(()=>{if(btn.isConnected){btn.classList.remove('armed');btn.textContent=o}},3000)}
-main.addEventListener('click',e=>{
+const onClick=e=>{
   const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
-  if(a==='del')arm(t,'ยืนยันลบ?',()=>{S.entries=S.entries.filter(x=>x.id!==+t.dataset.id);save();render();toast('ลบรายการแล้ว')});
+  if(a==='del')arm(t,'ยืนยันลบ?',()=>{S.entries=S.entries.filter(x=>x.id!==+t.dataset.id);if(editId===+t.dataset.id)editId=null;save();render();toast('ลบรายการแล้ว')});
+  if(a==='force'){const f=main.querySelector('form[data-book]'),d=Object.fromEntries(new FormData(f)),{L,imb}=build('G',d);if(imb)addEntry('G',d,L,true)}
+  if(a==='gtest'){G=[{acc:'1201',sub:'',dr:'5000',cr:''},{acc:'2102',sub:'',dr:'',cr:'4500'}];const f=main.querySelector('form[data-book]');f.memo.value='ทดสอบระบบ: ซื้อชั้นวางเงินเชื่อ (ตั้งใจให้ Dr ≠ Cr)';f.doc.value='JV-TEST';document.getElementById('grows').innerHTML=gRows();upd(f)}
+  if(a==='lv'){ledView=t.dataset.v;render()}
+  if(a==='rmonth'){rng=lastMonth();tbDate=rng.to;render()}
+  if(a==='rall'){rng={from:'',to:''};render()}
+  if(a==='delp'){const k=t.dataset.k,id=t.dataset.id,list=k==='c'?S.customers:S.vendors,ctl=k==='c'?AR:AP,n=S.entries.filter(e=>e.lines.some(l=>l.acc===ctl&&l.sub===id)).length,p=list.find(x=>x.id===id);
+    if(n){toast(`ลบไม่ได้: ${p.name} มี ${n} รายการในสมุด ให้ลบรายการเหล่านั้นก่อน`);return}
+    if(+p.open){toast('ลบไม่ได้: มียอดยกมา ให้ลบยอดยกมาก่อน');return}
+    arm(t,'ยืนยันลบ?',()=>{list.splice(list.indexOf(p),1);if(subSel[k]===id)subSel[k]=list[0]?.id||'';save();render();toast('ลบ '+p.name+' แล้ว')})}
+  if(a==='dela'){const c=t.dataset.c,n=S.entries.filter(e=>e.lines.some(l=>l.acc===c)).length;
+    if(n){toast(`ลบไม่ได้: บัญชี ${c} มี ${n} รายการในสมุด ให้ลบรายการเหล่านั้นก่อน`);return}
+    if(+S.opening[c]){toast('ลบไม่ได้: บัญชีนี้มียอดยกมา ให้ลบยอดยกมาก่อน');return}
+    arm(t,'ยืนยันลบ?',()=>{S.accounts=S.accounts.filter(x=>x.code!==c);delete S.opening[c];if(ledAcc===c)ledAcc='1101';save();render();toast('ลบบัญชี '+c+' แล้ว')})}
+  if(a==='edit'){const e=S.entries.find(x=>x.id===+t.dataset.id);if(!e)return;editId=e.id;const h=BOOKS[e.book].hash;if(location.hash==='#'+h)render();else location.hash=h;scrollTo({top:0,behavior:'smooth'});toast('โหลดรายการ '+e.doc+' ขึ้นฟอร์มแล้ว')}
+  if(a==='ecancel'){editId=null;G=[{acc:'',sub:'',dr:'',cr:''},{acc:'',sub:'',dr:'',cr:''}];render()}
   if(a==='gadd'){G.push({acc:'',sub:'',dr:'',cr:''});document.getElementById('grows').innerHTML=gRows()}
   if(a==='grm'){G.splice(+t.closest('tr').dataset.i,1);document.getElementById('grows').innerHTML=gRows();upd(main.querySelector('form[data-book]'))}
   if(a==='pick'){ledAcc=t.dataset.c;if(t.dataset.go)location.hash='ledger';else render()}
@@ -365,11 +492,14 @@ main.addEventListener('click',e=>{
   if(a==='copy'){const io=document.getElementById('io');io.value=json();io.select();navigator.clipboard?.writeText(io.value).then(()=>toast('คัดลอกแล้ว'),()=>toast('เลือกข้อความไว้แล้ว กด Ctrl+C'))}
   if(a==='dl'){try{const u=URL.createObjectURL(new Blob([json()],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='accounting-'+today()+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(x){}toast('ถ้าไฟล์ไม่ดาวน์โหลด ให้ใช้ปุ่มคัดลอกแทน')}
   if(a==='imp')doImport(document.getElementById('io').value);
-  if(a==='clear')arm(t,'กดอีกครั้งเพื่อล้าง',()=>{const s=sample();S={accounts:s.accounts,customers:[],vendors:[],opening:{},entries:[]};subSel={c:'',v:''};save();render();toast('ล้างข้อมูลแล้ว')});
-  if(a==='reset')arm(t,'กดอีกครั้งเพื่อโหลด',()=>{S=sample();subSel={c:'c1',v:'v1'};save();render();toast('โหลดข้อมูลเดือนธันวาคมแล้ว')})});
+  if(a==='clear')arm(t,CLOUD?'กดอีกครั้ง (ล้างให้ทุกคน)':'กดอีกครั้งเพื่อล้าง',()=>{const s=sample();S={accounts:s.accounts,customers:[],vendors:[],opening:{},entries:[]};subSel={c:'',v:''};rng={from:'',to:''};G=[{acc:'',sub:'',dr:'',cr:''},{acc:'',sub:'',dr:'',cr:''}];save();render();toast('ล้างข้อมูลแล้ว')});
+  if(a==='reset')arm(t,CLOUD?'กดอีกครั้ง (โหลดให้ทุกคน)':'กดอีกครั้งเพื่อโหลด',()=>{S=sample();subSel={c:'c1',v:'v1'};rng={from:'',to:''};ledAcc='1101';tbDate=[today(),...S.entries.map(e=>e.date)].sort().pop();save();render();toast('โหลดข้อมูลเดือนธันวาคมแล้ว')})};
+main.addEventListener('click',onClick);document.getElementById('nav').addEventListener('click',onClick);
 
 addEventListener('hashchange',render);
-render();
+main.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!busy()){pendingRender=false;render()}},300));
+if(CLOUD){base=null;pull();setInterval(()=>{if(!document.hidden)pull()},10000);addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});addEventListener('focus',pull)}
+render();showSync();
 }
 </script>
 </body>
