@@ -12,13 +12,9 @@
    IDEA: a clean modern ledger in bright sky blue, light and dark
    COLOUR and TYPE: ground #F4F8FD / #0A111D, primary #0A6FD6 / #3B9EFF, green only for "balanced", red for warnings; Kanit headings, IBM Plex Sans Thai body
    LAYOUT: light sidebar left (brand + status + 5 books + theme), content right; sidebar becomes a top scroller on phones */
-:root{color-scheme:light dark;
---bg:light-dark(#F4F8FD,#0A111D);--side:light-dark(#fff,#0E1726);--card:light-dark(#fff,#111C2E);--ink:light-dark(#0B1B2E,#E7EFFA);--mut:light-dark(#52647B,#9AABC2);
---line:light-dark(#E2EAF4,#22324A);--soft:light-dark(#F3F8FE,#152338);--chipbg:light-dark(#EEF4FB,#17253A);--inp:light-dark(#CFDCEB,#2E4260);
---pri:light-dark(#0A6FD6,#3B9EFF);--priInk:light-dark(#fff,#04121F);--sky:light-dark(#38B6FF,#4CC2FF);--skySoft:light-dark(#E1F1FF,#0F2A4C);--skyInk:light-dark(#0659B3,#8FD2FF);
---bad:light-dark(#C42B1C,#FF8A7A);--badbg:light-dark(#FDECEA,#3A1715);--ok:light-dark(#0E7A4E,#4ED19A);--okbg:light-dark(#E2F5EB,#0F2E22);--warnbg:light-dark(#FFF6E0,#33290F);--warnln:light-dark(#F2D58A,#5C4A1A);
---shadow:light-dark(0 1px 2px rgba(11,27,46,.06),0 1px 2px rgba(0,0,0,.4))}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#F4F8FD;--side:#fff;--card:#fff;--ink:#0B1B2E;--mut:#52647B;--line:#E2EAF4;--soft:#F3F8FE;--chipbg:#EEF4FB;--inp:#CFDCEB;--pri:#0A6FD6;--priInk:#fff;--sky:#38B6FF;--skySoft:#E1F1FF;--skyInk:#0659B3;--bad:#C42B1C;--badbg:#FDECEA;--ok:#0E7A4E;--okbg:#E2F5EB;--warnbg:#FFF6E0;--warnln:#F2D58A;--shadow:0 1px 2px rgba(11,27,46,.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0A111D;--side:#0E1726;--card:#111C2E;--ink:#E7EFFA;--mut:#9AABC2;--line:#22324A;--soft:#152338;--chipbg:#17253A;--inp:#2E4260;--pri:#3B9EFF;--priInk:#04121F;--sky:#4CC2FF;--skySoft:#0F2A4C;--skyInk:#8FD2FF;--bad:#FF8A7A;--badbg:#3A1715;--ok:#4ED19A;--okbg:#0F2E22;--warnbg:#33290F;--warnln:#5C4A1A;--shadow:0 1px 2px rgba(0,0,0,.4)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0A111D;--side:#0E1726;--card:#111C2E;--ink:#E7EFFA;--mut:#9AABC2;--line:#22324A;--soft:#152338;--chipbg:#17253A;--inp:#2E4260;--pri:#3B9EFF;--priInk:#04121F;--sky:#4CC2FF;--skySoft:#0F2A4C;--skyInk:#8FD2FF;--bad:#FF8A7A;--badbg:#3A1715;--ok:#4ED19A;--okbg:#0F2E22;--warnbg:#33290F;--warnln:#5C4A1A;--shadow:0 1px 2px rgba(0,0,0,.4)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 'IBM Plex Sans Thai',system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.big,.disp{font-family:Kanit,'IBM Plex Sans Thai',sans-serif;font-weight:600}
@@ -96,6 +92,8 @@ tr.flag td{background:var(--badbg)}
 button[aria-pressed=true]{background:var(--pri);color:var(--priInk);border-color:var(--pri)}
 .why{display:block;font-size:12px;color:var(--mut);margin-top:2px}
 .bk{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:6px;background:var(--skySoft);color:var(--skyInk);white-space:nowrap}
+#themefab{position:fixed;top:14px;right:14px;z-index:8;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);font-size:20px;line-height:1}
+@media(max-width:860px){#themefab{top:auto;bottom:16px;right:16px}}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
 .kpi{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--card);box-shadow:var(--shadow);text-decoration:none;color:var(--ink)}
 .kpi small{display:block;font-size:13px;color:var(--mut)}.kpi b{display:block;font:600 26px/1.2 Kanit,sans-serif;margin-top:4px;white-space:nowrap}.kpi span{display:block;font-size:12px;color:var(--mut);margin-top:2px}
@@ -136,6 +134,7 @@ button.warnb{background:var(--warnbg);border-color:var(--warnln)}
   </nav>
   <main id="main"></main>
 </div>
+<button type="button" id="themefab" data-theme-toggle aria-label="สลับโหมดสว่าง/มืด" title="สลับโหมดสว่าง/มืด"></button>
 <div id="toast" role="status"></div>
 <script>
 {
@@ -523,8 +522,9 @@ if(CLOUD){base=null;pull();setInterval(()=>{if(!document.hidden)pull()},10000);a
 render();showSync();
 }
 
-{const root=document.documentElement,sync=()=>{const cur=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeSet===cur)))};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-theme-set]');if(!b)return;root.dataset.theme=b.dataset.themeSet;try{localStorage.setItem('pmnp-theme',b.dataset.themeSet)}catch(x){}sync()});
+{const root=document.documentElement,sync=()=>{const cur=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeSet===cur)));const f=document.getElementById('themefab');if(f)f.textContent=cur==='dark'?'☀️':'🌙'};
+const setT=v=>{root.dataset.theme=v;try{localStorage.setItem('pmnp-theme',v)}catch(x){}sync()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-theme-set]');if(b)return setT(b.dataset.themeSet);if(e.target.closest('[data-theme-toggle]'))setT(root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches)?'light':'dark')});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sync);sync()}
 </script>
 </body>
